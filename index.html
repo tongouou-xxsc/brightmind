@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrightMind · Children's Intelligence Assessment</title>
+<style>
+/* ===== FONTS (system stack, no network) ===== */
+:root {
+  --bg: #F7F4EF;
+  --card: #FFFFFF;
+  --ink: #1A1630;
+  --muted: #7A7590;
+  --border: #E8E4F0;
+  --coral: #FF6B6B;
+  --amber: #F59E0B;
+  --teal: #14B8A6;
+  --violet: #7C3AED;
+  --sky: #3B82F6;
+  --rose: #EC4899;
+  --green: #10B981;
+  --soft-violet: #EDE9FE;
+  --soft-teal: #CCFBF1;
+  --soft-amber: #FEF3C7;
+  --soft-sky: #DBEAFE;
+  --soft-coral: #FEE2E2;
+  --soft-green: #D1FAE5;
+  --r: 24px;
+  --shadow: 0 4px 24px rgba(26,22,48,0.08);
+  --shadow-lg: 0 8px 40px rgba(26,22,48,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ===== LAYOUT ===== */
+#app {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative blobs */
+#app::before, #app::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  opacity: 0.06;
+  pointer-events: none;
+}
+#app::before {
+  width: 600px; height: 600px;
+  background: var(--violet);
+  top: -200px; right: -200px;
+}
+#app::after {
+  width: 500px; height: 500px;
+  background: var(--teal);
+  bottom: -200px; left: -200px;
+}
+
+.screen { display: none; width: 100%; max-width: 640px; }
+.screen.active { display: block; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  padding: 40px 36px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  position: relative;
+  animation: fadeUp 0.35s cubic-bezier(0.34,1.4,0.64,1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== START SCREEN ===== */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.brand-icon {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--violet), var(--sky));
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.brand-text h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.brand-text p { font-size: 0.85rem; color: var(--muted); }
+
+.intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.intro-pill {
+  background: var(--soft-violet);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.85rem;
+  color: var(--violet);
+  font-weight: 600;
+}
+.intro-pill span { display: block; font-size: 1.1rem; margin-bottom: 4px; }
+
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+input[type="text"] {
+  width: 100%;
+  padding: 13px 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: var(--bg);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 20px;
+}
+input[type="text"]:focus { border-color: var(--violet); }
+
+.disclaimer {
+  background: var(--soft-amber);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.82rem;
+  color: #92400E;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.disclaimer strong { display: block; margin-bottom: 4px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+  text-decoration: none;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(0.97); }
+.btn-violet {
+  background: linear-gradient(135deg, var(--violet), #6D28D9);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(124,58,237,0.3);
+  width: 100%;
+}
+.btn-violet:hover { box-shadow: 0 8px 28px rgba(124,58,237,0.4); }
+.btn-ghost {
+  background: var(--soft-violet);
+  color: var(--violet);
+}
+
+/* ===== PHASE HEADER ===== */
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.phase-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.phase-title { font-size: 1rem; font-weight: 800; }
+.phase-sub   { font-size: 0.8rem; color: var(--muted); margin-top: 1px; }
+
+/* ===== PROGRESS ===== */
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.progress-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ===== QUESTION ===== */
+.q-text {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.65;
+  margin-bottom: 24px;
+  color: var(--ink);
+  min-height: 72px;
+}
+
+/* Visual patterns for shapes */
+.q-visual {
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-size: 2.2rem;
+  letter-spacing: 8px;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.opt {
+  padding: 14px 20px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  font-size: 0.98rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.opt-key {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background 0.18s;
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.opt:hover:not(:disabled) .opt-key { background: var(--violet); color: #fff; }
+.opt.correct { border-color: var(--green); background: var(--soft-green); color: #065F46; }
+.opt.correct .opt-key { background: var(--green); color: #fff; }
+.opt.wrong { border-color: var(--coral); background: var(--soft-coral); color: #991B1B; }
+.opt.wrong .opt-key { background: var(--coral); color: #fff; }
+.opt:disabled { cursor: default; }
+
+/* Feedback */
+.feedback {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.feedback.show { display: flex; }
+.feedback.ok { background: var(--soft-green); color: #065F46; }
+.feedback.no { background: var(--soft-coral); color: #991B1B; }
+
+/* Timer strip */
+.timer-strip {
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.timer-fill {
+  height: 100%;
+  background: var(--teal);
+  border-radius: 4px;
+  transition: width 1s linear, background 0.5s;
+}
+
+/* ===== BETWEEN PHASES ===== */
+.phase-complete {
+  text-align: center;
+  padding: 20px 0;
+}
+.big-emoji { font-size: 72px; display: block; margin-bottom: 16px; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes popIn { from{transform:scale(0.4);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* ===== REPORT ===== */
+.report-header {
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+}
+.report-meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+.iq-display {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: linear-gradient(135deg, var(--violet), var(--sky));
+  color: #fff;
+  border-radius: 20px;
+  padding: 28px 28px;
+  margin-bottom: 24px;
+}
+.iq-score-box { flex-shrink: 0; text-align: center; }
+.iq-score-num {
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.iq-score-label { font-size: 0.8rem; opacity: 0.8; margin-top: 4px; }
+.iq-info { flex: 1; }
+.iq-category { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+.iq-percentile { font-size: 0.9rem; opacity: 0.85; margin-bottom: 8px; }
+.iq-range-bar {
+  height: 8px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.iq-range-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 8px;
+  transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1) 0.4s;
+}
+.iq-range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* Dimension bars */
+.dim-table { width: 100%; margin-bottom: 24px; }
+.dim-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.dim-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.dim-body { flex: 1; }
+.dim-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+.dim-bar-track {
+  height: 10px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dim-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  width: 0;
+  transition: width 1s cubic-bezier(0.34,1.56,0.64,1);
+}
+.dim-pct { font-size: 0.85rem; font-weight: 700; width: 36px; text-align: right; }
+
+/* WISC description */
+.wisc-desc {
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: #3D3A5A;
+  border-left: 4px solid var(--violet);
+}
+.wisc-desc p + p { margin-top: 10px; }
+
+/* Strengths & areas */
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tag {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Recommendations */
+.rec-list { margin-bottom: 20px; }
+.rec-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.rec-item:last-child { border-bottom: none; }
+.rec-bullet {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.print-note {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 500px) {
+  .card { padding: 28px 20px; }
+  .iq-display { flex-direction: column; text-align: center; }
+  .intro-grid { grid-template-columns: 1fr; }
+  .iq-score-num { font-size: 3rem; }
+}
+
+/* ===== PRINT ===== */
+@media print {
+  body { background: white; }
+  #app { padding: 0; }
+  .card { box-shadow: none; border: none; }
+  .btn-row { display: none; }
+  .print-note { display: none; }
+}
+
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  75%{transform:translateX(5px)}
+}
+.shake { animation: shake 0.3s; }
+
+/* Confetti */
+.confetti-piece {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ===== START ===== -->
+<div class="screen active card" id="s-start">
+  <div class="brand">
+    <div class="brand-icon">🧠</div>
+    <div class="brand-text">
+      <h1>BrightMind</h1>
+      <p>Children's Intelligence Assessment · Ages 7–8</p>
+    </div>
+  </div>
+
+  <div class="intro-grid">
+    <div class="intro-pill"><span>📐</span>30 questions across 5 domains</div>
+    <div class="intro-pill"><span>⏱️</span>~15 minutes to complete</div>
+    <div class="intro-pill"><span>🏅</span>WISC-style IQ estimate</div>
+    <div class="intro-pill"><span>📴</span>100% offline, no data sent</div>
+  </div>
+
+  <label for="inp-name">Child's first name</label>
+  <input type="text" id="inp-name" placeholder="e.g. Emma" maxlength="20">
+
+  <div class="disclaimer">
+    <strong>⚠️ For educational purposes only</strong>
+    This tool is inspired by the Wechsler Intelligence Scale for Children (WISC) framework and provides a fun, informal estimate. It is not a clinical diagnostic instrument. Results should not replace a certified psychologist's assessment.
+  </div>
+
+  <button class="btn btn-violet" onclick="beginTest()">Begin Assessment →</button>
+</div>
+
+<!-- ===== PHASE INTRO ===== -->
+<div class="screen card" id="s-phase">
+  <div class="phase-complete">
+    <span class="big-emoji" id="ph-emoji">🎯</span>
+    <h2 id="ph-title" style="font-size:1.5rem;font-weight:800;margin-bottom:8px">Next Section</h2>
+    <p id="ph-desc" style="color:var(--muted);font-size:0.9rem;margin-bottom:28px;max-width:340px;margin-left:auto;margin-right:auto;line-height:1.6"></p>
+    <button class="btn btn-violet" id="ph-btn" onclick="startPhase()">Let's Go! →</button>
+  </div>
+</div>
+
+<!-- ===== QUESTION ===== -->
+<div class="screen card" id="s-question">
+  <div class="phase-header">
+    <div class="phase-icon" id="q-icon">🔢</div>
+    <div>
+      <div class="phase-title" id="q-phase-title">Numbers</div>
+      <div class="phase-sub" id="q-phase-sub">Section 1 of 5</div>
+    </div>
+  </div>
+
+  <div class="progress-row">
+    <span id="q-num">Question 1 of 30</span>
+    <span id="q-pts" style="font-weight:700;color:var(--violet)">0 pts</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="q-bar" style="width:0%;background:var(--violet)"></div>
+  </div>
+
+  <div class="timer-strip"><div class="timer-fill" id="q-timer" style="width:100%"></div></div>
+
+  <div class="q-text" id="q-text"></div>
+  <div class="q-visual" id="q-visual" style="display:none"></div>
+  <div class="options-list" id="q-opts"></div>
+  <div class="feedback" id="q-feedback"></div>
+</div>
+
+<!-- ===== REPORT ===== -->
+<div class="screen card" id="s-report">
+  <div class="report-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="font-size:2rem;">🧠</div>
+      <div>
+        <div style="font-size:1.2rem;font-weight:800" id="rpt-name">Assessment Report</div>
+        <div class="report-meta" id="rpt-meta">BrightMind · Wechsler-Inspired Cognitive Profile</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="iq-display">
+    <div class="iq-score-box">
+      <div class="iq-score-num" id="rpt-iq">—</div>
+      <div class="iq-score-label">Full Scale IQ</div>
+    </div>
+    <div class="iq-info">
+      <div class="iq-category" id="rpt-cat">—</div>
+      <div class="iq-percentile" id="rpt-pct">—</div>
+      <div class="iq-range-bar"><div class="iq-range-fill" id="rpt-bar" style="width:0%"></div></div>
+      <div class="iq-range-labels"><span>55</span><span>85</span><span>100</span><span>115</span><span>145</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">Cognitive Domain Scores</div>
+  <div class="dim-table" id="rpt-dims"></div>
+
+  <div class="section-title">Interpretation</div>
+  <div class="wisc-desc" id="rpt-interp"></div>
+
+  <div class="section-title">Notable Strengths</div>
+  <div class="tag-row" id="rpt-strengths"></div>
+
+  <div class="section-title">Areas to Nurture</div>
+  <div class="tag-row" id="rpt-areas"></div>
+
+  <div class="section-title">Recommendations for Parents & Educators</div>
+  <div class="rec-list" id="rpt-recs"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="window.print()">🖨️ Print Report</button>
+    <button class="btn btn-violet" onclick="resetTest()" style="flex:1">Try Again →</button>
+  </div>
+  <p class="print-note">Results are estimates for fun and learning. For clinical assessment, consult a licensed psychologist.</p>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ================================================================
+// DATA — 30 Questions, 5 WISC-inspired domains, 6 each
+// Domains: Verbal Comprehension, Working Memory, Processing Speed,
+//          Perceptual Reasoning, Fluid Reasoning
+// ================================================================
+const DOMAINS = [
+  {
+    id: 'vc',
+    name: 'Verbal Comprehension',
+    icon: '💬',
+    color: '#7C3AED',
+    softColor: '#EDE9FE',
+    barColor: '#7C3AED',
+    desc: 'Understanding words, concepts, and verbal information',
+    phaseEmoji: '💬',
+    phaseTitle: 'Words & Meaning',
+    phaseDesc: 'These questions test how well you understand words and ideas. Read each question carefully — there\'s no rush! Think about what you\'ve heard and learned.',
+  },
+  {
+    id: 'wm',
+    name: 'Working Memory',
+    icon: '🧩',
+    color: '#0891B2',
+    softColor: '#CFFAFE',
+    barColor: '#0891B2',
+    desc: 'Holding and working with information in your mind',
+    phaseEmoji: '🧩',
+    phaseTitle: 'Remember & Think',
+    phaseDesc: 'Now we\'ll test how well you can keep information in your head while thinking about it. Read carefully and picture the answer in your mind!',
+  },
+  {
+    id: 'ps',
+    name: 'Processing Speed',
+    icon: '⚡',
+    color: '#D97706',
+    softColor: '#FEF3C7',
+    barColor: '#D97706',
+    desc: 'Quickly recognising and responding to simple information',
+    phaseEmoji: '⚡',
+    phaseTitle: 'Quick Thinking',
+    phaseDesc: 'This section is about speed! Each question has a time limit. Trust your first instinct — you have 12 seconds per question. Ready?',
+  },
+  {
+    id: 'pr',
+    name: 'Perceptual Reasoning',
+    icon: '🔷',
+    color: '#059669',
+    softColor: '#D1FAE5',
+    barColor: '#059669',
+    desc: 'Understanding visual patterns, shapes, and spatial relationships',
+    phaseEmoji: '🔷',
+    phaseTitle: 'Shapes & Patterns',
+    phaseDesc: 'Look carefully at the patterns and shapes described. Imagine them in your head and find the answer. Take your time!',
+  },
+  {
+    id: 'fr',
+    name: 'Fluid Reasoning',
+    icon: '🌀',
+    color: '#DB2777',
+    softColor: '#FCE7F3',
+    barColor: '#DB2777',
+    desc: 'Solving new problems using logic and reasoning',
+    phaseEmoji: '🌀',
+    phaseTitle: 'Logic & Puzzles',
+    phaseDesc: 'The last section! These are puzzles and logic problems. Think step by step and don\'t give up — you\'ve got this!',
+  },
+];
+
+const QUESTIONS = [
+  // ── VERBAL COMPREHENSION (6) ──
+  { domain:'vc', q:'What is a dictionary used for?', opts:['Cooking recipes','Looking up words and meanings','Drawing pictures','Playing music'], ans:1, exp:'A dictionary tells you the meaning and spelling of words.' },
+  { domain:'vc', q:'Which word means the opposite of "brave"?', opts:['Strong','Clever','Cowardly','Happy'], ans:2, exp:'"Cowardly" means not brave — the opposite!' },
+  { domain:'vc', q:'A robin, an eagle, and a sparrow all belong to which group?', opts:['Fish','Insects','Birds','Mammals'], ans:2, exp:'Robins, eagles, and sparrows are all birds.' },
+  { domain:'vc', q:'What do a library, a bookshop, and a classroom have in common?', opts:['They are all outside','You find books in all of them','They all have swimming pools','They are all restaurants'], ans:1, exp:'Books can be found in libraries, bookshops, and classrooms.' },
+  { domain:'vc', q:'Which word best completes the sentence? "The doctor gave the patient some ____."', opts:['Homework','Medicine','Furniture','Weather'], ans:1, exp:'Doctors give patients medicine to help them feel better.' },
+  { domain:'vc', q:'What does "enormous" mean?', opts:['Very tiny','Very fast','Very large','Very cold'], ans:2, exp:'"Enormous" means extremely large or huge.' },
+
+  // ── WORKING MEMORY (6) ──
+  { domain:'wm', q:'Listen carefully: Apple, Dog, Chair, Apple. How many times was "Apple" mentioned?', opts:['1','2','3','4'], ans:1, exp:'"Apple" appeared at the start and the end — 2 times.' },
+  { domain:'wm', q:'Count backwards from 10 to 7. What are the four numbers in order?', opts:['10, 9, 8, 7','7, 8, 9, 10','10, 8, 6, 4','9, 8, 7, 6'], ans:0, exp:'Counting backwards: 10, 9, 8, 7.' },
+  { domain:'wm', q:'Tom is 3rd in line. Sara is directly behind Tom. What position is Sara?', opts:['2nd','3rd','4th','5th'], ans:2, exp:'Tom is 3rd, and Sara is directly behind Tom, so Sara is 4th.' },
+  { domain:'wm', q:'Remember this: Red, Blue, Green, Yellow. What was the THIRD colour?', opts:['Red','Blue','Green','Yellow'], ans:2, exp:'The list was Red, Blue, Green, Yellow — Green is third.' },
+  { domain:'wm', q:'A train stops at 5 stations. It has already passed 3. How many more stops are left?', opts:['1','2','3','4'], ans:1, exp:'5 total − 3 already passed = 2 stops remaining.' },
+  { domain:'wm', q:'What is 4 + 7, then subtract 2?', opts:['7','8','9','10'], ans:2, exp:'4 + 7 = 11, then 11 − 2 = 9.' },
+
+  // ── PROCESSING SPEED (6) ──
+  { domain:'ps', q:'Which of these is NOT a number? (answer fast!)', opts:['7','B','3','9'], ans:1, exp:'"B" is a letter, not a number.' },
+  { domain:'ps', q:'How many letters are in the word "CAT"?', opts:['2','3','4','5'], ans:1, exp:'C–A–T has 3 letters.' },
+  { domain:'ps', q:'Which is biggest: 15, 9, 22, 11?', opts:['15','9','22','11'], ans:2, exp:'22 is the largest number in the list.' },
+  { domain:'ps', q:'How many sides does a square have? (quick!)', opts:['3','4','5','6'], ans:1, exp:'A square has 4 equal sides.' },
+  { domain:'ps', q:'Which word has MORE letters: "dog" or "elephant"?', opts:['dog','elephant','they are equal','neither'], ans:1, exp:'"Elephant" has 8 letters; "dog" has only 3.' },
+  { domain:'ps', q:'What comes after Tuesday?', opts:['Monday','Sunday','Wednesday','Thursday'], ans:2, exp:'Monday, Tuesday, WEDNESDAY — that\'s the order.' },
+
+  // ── PERCEPTUAL REASONING (6) ──
+  { domain:'pr', q:'A shape has 3 sides and 3 corners. What is it?', opts:['Square','Triangle','Circle','Rectangle'], ans:1, exp:'A triangle has exactly 3 sides and 3 corners.' },
+  { domain:'pr', q:'Look at the pattern: ⬛🔴⬛🔴⬛ — What comes next?', opts:['⬛','🔴','⬜','🔵'], ans:1, exp:'The pattern alternates Black, Red, Black, Red — next is Red 🔴.' },
+  { domain:'pr', q:'Which shape has NO corners at all?', opts:['Triangle','Square','Circle','Rectangle'], ans:2, exp:'A circle is perfectly round — it has no corners or straight edges.' },
+  { domain:'pr', q:'If you fold a square piece of paper in half, what shape do you get?', opts:['Triangle','Square','Rectangle','Circle'], ans:2, exp:'Folding a square in half gives you a rectangle.' },
+  { domain:'pr', q:'Look at the sequence: 🔴🔴🔵🔴🔴🔵 — What colour comes 7th?', opts:['Red','Blue','Green','Yellow'], ans:0, exp:'The pattern repeats every 3: RRB RRB — the 7th is Red.' },
+  { domain:'pr', q:'A cube has how many flat faces?', opts:['4','5','6','8'], ans:2, exp:'A cube (like a dice) has 6 flat square faces.' },
+
+  // ── FLUID REASONING (6) ──
+  { domain:'fr', q:'All cats are animals. Whiskers is a cat. Is Whiskers an animal?', opts:['Yes','No','Maybe','Cannot tell'], ans:0, exp:'If all cats are animals and Whiskers is a cat, then Whiskers must be an animal.' },
+  { domain:'fr', q:'What comes next? 2, 4, 6, 8, __', opts:['9','10','11','12'], ans:1, exp:'Each number increases by 2. After 8 comes 10.' },
+  { domain:'fr', q:'Emma has more stickers than Jake. Jake has more than Lily. Who has the most stickers?', opts:['Jake','Lily','Emma','They are equal'], ans:2, exp:'Emma > Jake > Lily, so Emma has the most.' },
+  { domain:'fr', q:'What comes next? 1, 3, 9, 27, __', opts:['54','72','81','36'], ans:2, exp:'Each number is multiplied by 3: 27 × 3 = 81.' },
+  { domain:'fr', q:'If Monday is day 1, what day of the week is day 5?', opts:['Thursday','Friday','Wednesday','Tuesday'], ans:1, exp:'Mon=1, Tue=2, Wed=3, Thu=4, Fri=5.' },
+  { domain:'fr', q:'A bag has 3 red balls and 2 blue balls. You take one out without looking. Which colour are you MORE likely to pick?', opts:['Blue','Red','Equal chance','Impossible to say'], ans:1, exp:'3 red vs 2 blue — red is more likely since there are more red balls.' },
+];
+
+// ================================================================
+// WISC IQ CLASSIFICATION TABLE
+// ================================================================
+const IQ_BANDS = [
+  { min:145, label:'Profoundly Gifted',     pct:'> 99.9th', desc:'Exceptionally rare intellectual abilities in virtually all areas assessed.' },
+  { min:130, label:'Very Superior',          pct:'98th–99th', desc:'Intellectual functioning well above average across most cognitive domains.' },
+  { min:120, label:'Superior',               pct:'91st–97th', desc:'Intellectual abilities that are clearly above the typical range for this age group.' },
+  { min:110, label:'High Average',           pct:'75th–90th', desc:'Abilities somewhat above average, with particular strengths across several domains.' },
+  { min:90,  label:'Average',                pct:'25th–74th', desc:'Cognitive abilities within the expected typical range for 7–8 year olds.' },
+  { min:80,  label:'Low Average',            pct:'9th–24th', desc:'Some areas of relative difficulty compared to typical peers of the same age.' },
+  { min:70,  label:'Borderline',             pct:'2nd–8th', desc:'Noticeable challenges across several cognitive domains; further evaluation recommended.' },
+  { min:0,   label:'Extremely Low',          pct:'< 2nd', desc:'Significant challenges across most assessed areas; clinical evaluation recommended.' },
+];
+
+// ================================================================
+// STATE
+// ================================================================
+let childName = '';
+let phaseIdx = 0;
+let qIdx = 0;      // index within current phase questions
+let totalScore = 0;
+let domainScores = {};  // { vc: {correct:0,total:6}, ... }
+let timerT = null;
+let timeLeft = 20;
+let answered = false;
+
+// Organise questions by domain
+const phaseQuestions = DOMAINS.map(d => QUESTIONS.filter(q => q.domain === d.id));
+
+// ================================================================
+// HELPERS
+// ================================================================
+function $(id) { return document.getElementById(id); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.animation = '';
+  });
+  const el = $(id);
+  el.classList.add('active');
+  el.style.animation = 'none';
+  el.offsetHeight; // reflow
+  el.style.animation = '';
+}
+
+// ================================================================
+// BEGIN TEST
+// ================================================================
+function beginTest() {
+  childName = ($('inp-name').value.trim()) || 'the child';
+  DOMAINS.forEach(d => { domainScores[d.id] = { correct:0, total:0 }; });
+  totalScore = 0;
+  phaseIdx = 0;
+  showPhaseIntro();
+}
+
+// ================================================================
+// PHASE INTRO
+// ================================================================
+function showPhaseIntro() {
+  const d = DOMAINS[phaseIdx];
+  $('ph-emoji').textContent = d.phaseEmoji;
+  $('ph-title').textContent = d.phaseTitle;
+  $('ph-desc').textContent = d.phaseDesc;
+  $('ph-btn').textContent = 'Let\'s Go! →';
+  showScreen('s-phase');
+}
+
+function startPhase() {
+  qIdx = 0;
+  showQuestion();
+}
+
+// ================================================================
+// QUESTION
+// ================================================================
+function showQuestion() {
+  if (qIdx >= phaseQuestions[phaseIdx].length) {
+    phaseIdx++;
+    if (phaseIdx >= DOMAINS.length) {
+      buildReport();
+      return;
+    }
+    showPhaseIntro();
+    return;
+  }
+
+  answered = false;
+  const d = DOMAINS[phaseIdx];
+  const allDoneQ = DOMAINS.slice(0, phaseIdx).reduce((s,d2) => s + phaseQuestions[DOMAINS.indexOf(d2)].length, 0) + qIdx;
+  const q = phaseQuestions[phaseIdx][qIdx];
+
+  // Header
+  $('q-icon').textContent = d.icon;
+  $('q-icon').style.background = d.softColor;
+  $('q-phase-title').textContent = d.name;
+  $('q-phase-sub').textContent = `Section ${phaseIdx+1} of ${DOMAINS.length}`;
+  $('q-bar').style.background = d.barColor;
+  $('q-num').textContent = `Question ${allDoneQ+1} of ${QUESTIONS.length}`;
+  $('q-pts').textContent = `${totalScore} pts`;
+  $('q-bar').style.width = `${(allDoneQ/QUESTIONS.length)*100}%`;
+
+  // Timer — processing speed gets 12s, rest 25s
+  const maxT = d.id === 'ps' ? 12 : 25;
+  timeLeft = maxT;
+  $('q-timer').style.width = '100%';
+  $('q-timer').style.background = d.barColor;
+  $('q-timer').style.transition = `width ${maxT}s linear, background 0.5s`;
+  // Trigger transition next frame
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      $('q-timer').style.width = '0%';
+    });
+  });
+
+  clearInterval(timerT);
+  timerT = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 3) $('q-timer').style.background = '#EF4444';
+    if (timeLeft <= 0) {
+      clearInterval(timerT);
+      if (!answered) handleTimeout();
+    }
+  }, 1000);
+
+  // Question text
+  $('q-text').textContent = q.q;
+  $('q-visual').style.display = 'none';
+
+  // Options
+  const keys = ['A','B','C','D'];
+  const html = q.opts.map((o,i) => `
+    <button class="opt" onclick="pick(${i})" id="opt-${i}">
+      <span class="opt-key">${keys[i]}</span>${o}
+    </button>`).join('');
+  $('q-opts').innerHTML = html;
+
+  // Feedback hidden
+  $('q-feedback').className = 'feedback';
+  $('q-feedback').innerHTML = '';
+
+  showScreen('s-question');
+}
+
+function pick(idx) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerT);
+  // freeze timer visually
+  const cur = $('q-timer').getBoundingClientRect().width;
+  const par = $('q-timer').parentElement.getBoundingClientRect().width;
+  $('q-timer').style.transition = 'none';
+  $('q-timer').style.width = ((cur/par)*100)+'%';
+
+  const q = phaseQuestions[phaseIdx][qIdx];
+  const correct = idx === q.ans;
+  if (correct) {
+    totalScore += 10;
+    domainScores[q.domain].correct++;
+  }
+  domainScores[q.domain].total++;
+
+  // Highlight
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === idx && !correct) { b.classList.add('wrong'); b.classList.add('shake'); }
+  });
+
+  // Feedback
+  const fb = $('q-feedback');
+  fb.className = 'feedback show ' + (correct ? 'ok' : 'no');
+  fb.innerHTML = correct
+    ? `<span>🎉</span><span><strong>Correct!</strong> ${q.exp}</span>`
+    : `<span>💡</span><span><strong>The answer was ${['A','B','C','D'][q.ans]}.</strong> ${q.exp}</span>`;
+
+  setTimeout(() => { qIdx++; showQuestion(); }, 1900);
+}
+
+function handleTimeout() {
+  answered = true;
+  const q = phaseQuestions[phaseIdx][qIdx];
+  domainScores[q.domain].total++;
+  document.querySelectorAll('.opt').forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+  });
+  const fb = $('q-feedback');
+  fb.className = 'feedback show no';
+  fb.innerHTML = `<span>⏰</span><span><strong>Time's up!</strong> The answer was ${['A','B','C','D'][q.ans]}. ${q.exp}</span>`;
+  setTimeout(() => { qIdx++; showQuestion(); }, 1900);
+}
+
+// ================================================================
+// REPORT
+// ================================================================
+function buildReport() {
+  showScreen('s-report');
+
+  // ── Compute raw scores and estimate IQ ──
+  const pct = {};
+  DOMAINS.forEach(d => {
+    const s = domainScores[d.id];
+    pct[d.id] = s.total > 0 ? s.correct / s.total : 0;
+  });
+
+  // Weighted average
+  const avgPct = Object.values(pct).reduce((a,b) => a+b, 0) / DOMAINS.length;
+
+  // Map avgPct → IQ (55–145 range, mean=100, sd=15)
+  // Linear mapping: 0%→55, 50%→95, 70%→105, 100%→140
+  // Sigmoid-ish via piecewise
+  let iq;
+  if (avgPct >= 0.9)      iq = Math.round(125 + (avgPct - 0.9) / 0.1 * 20);
+  else if (avgPct >= 0.7) iq = Math.round(108 + (avgPct - 0.7) / 0.2 * 17);
+  else if (avgPct >= 0.5) iq = Math.round(95  + (avgPct - 0.5) / 0.2 * 13);
+  else if (avgPct >= 0.3) iq = Math.round(80  + (avgPct - 0.3) / 0.2 * 15);
+  else                    iq = Math.round(60  + avgPct / 0.3 * 20);
+  iq = Math.max(55, Math.min(145, iq));
+
+  // Band
+  const band = IQ_BANDS.find(b => iq >= b.min) || IQ_BANDS[IQ_BANDS.length-1];
+
+  // ── Fill header ──
+  $('rpt-name').textContent = `${childName}'s Intelligence Report`;
+  $('rpt-meta').textContent = `BrightMind · Wechsler-Inspired Cognitive Profile · ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`;
+
+  // ── IQ display ──
+  $('rpt-iq').textContent = iq;
+  $('rpt-cat').textContent = band.label;
+  $('rpt-pct').textContent = `Estimated percentile rank: ${band.pct}`;
+  // Bar: map IQ 55–145 → 0–100%
+  const barPct = Math.round((iq - 55) / 90 * 100);
+  setTimeout(() => { $('rpt-bar').style.width = barPct + '%'; }, 200);
+
+  // ── Domain bars ──
+  const dimHTML = DOMAINS.map(d => {
+    const p = Math.round(pct[d.id] * 100);
+    const s = domainScores[d.id];
+    return `
+    <div class="dim-row">
+      <div class="dim-icon" style="background:${d.softColor};color:${d.color}">${d.icon}</div>
+      <div class="dim-body">
+        <div class="dim-name" style="color:${d.color}">${d.name}</div>
+        <div class="dim-bar-track">
+          <div class="dim-bar-fill" data-w="${p}" style="background:${d.barColor}"></div>
+        </div>
+      </div>
+      <div class="dim-pct" style="color:${d.color}">${p}%</div>
+    </div>`;
+  }).join('');
+  $('rpt-dims').innerHTML = dimHTML;
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+  }, 300);
+
+  // ── WISC-style narrative ──
+  const name = childName.split(' ')[0];
+  const sorted = [...DOMAINS].sort((a,b) => pct[b.id] - pct[a.id]);
+  const topDomain = sorted[0];
+  const lowDomain = sorted[sorted.length-1];
+
+  const narratives = buildNarrative(name, iq, band, pct, topDomain, lowDomain);
+  $('rpt-interp').innerHTML = narratives.interp;
+
+  // ── Strengths & areas ──
+  const strongDomains = DOMAINS.filter(d => pct[d.id] >= 0.67);
+  const weakDomains   = DOMAINS.filter(d => pct[d.id] < 0.34);
+
+  $('rpt-strengths').innerHTML = strongDomains.length
+    ? strongDomains.map(d => `<span class="tag" style="background:${d.softColor};color:${d.color}">${d.icon} ${d.name}</span>`).join('')
+    : '<span class="tag" style="background:var(--soft-amber);color:#92400E">📈 All areas show room for growth</span>';
+
+  $('rpt-areas').innerHTML = weakDomains.length
+    ? weakDomains.map(d => `<span class="tag" style="background:var(--soft-amber);color:#92400E">💡 ${d.name}</span>`).join('')
+    : '<span class="tag" style="background:var(--soft-green);color:#065F46">✅ No major areas of concern</span>';
+
+  // ── Recommendations ──
+  $('rpt-recs').innerHTML = buildRecs(name, iq, pct, weakDomains);
+
+  if (iq >= 100) launchConfetti();
+}
+
+function buildNarrative(name, iq, band, pct, top, low) {
+  const topPct = Math.round(pct[top.id]*100);
+  const lowPct = Math.round(pct[low.id]*100);
+  const spread = topPct - lowPct;
+
+  let p1, p2, p3;
+
+  if (iq >= 120) {
+    p1 = `${name} demonstrates <strong>exceptional cognitive abilities</strong> for a child in the 7–8 age range. Performance across the five WISC-inspired domains places ${name} in the <strong>${band.label}</strong> classification (${band.pct} percentile range), indicating intellectual capabilities well above what is typically expected at this developmental stage.`;
+  } else if (iq >= 110) {
+    p1 = `${name} shows <strong>above-average cognitive functioning</strong> across the domains assessed. Performance places ${name} in the <strong>${band.label}</strong> range (${band.pct} percentile), reflecting intellectual strengths that are notably ahead of the typical 7–8 year old peer group.`;
+  } else if (iq >= 90) {
+    p1 = `${name} demonstrates <strong>age-appropriate cognitive abilities</strong> across the five domains assessed. An estimated Full Scale IQ in the <strong>${band.label}</strong> range (${band.pct} percentile) indicates that ${name} is developing within the expected parameters for a child aged 7–8 years.`;
+  } else if (iq >= 80) {
+    p1 = `${name}'s performance across the five cognitive domains places them in the <strong>${band.label}</strong> range (${band.pct} percentile). While some areas fall slightly below typical age-level expectations, targeted support can help ${name} continue to develop and grow.`;
+  } else {
+    p1 = `${name}'s results across the assessed domains suggest some challenges in several cognitive areas. An estimated IQ in the <strong>${band.label}</strong> range (${band.pct} percentile) indicates that further professional evaluation may be beneficial to better understand ${name}'s specific learning needs.`;
+  }
+
+  if (spread >= 40) {
+    p2 = `A notable finding is the <strong>variability across domains</strong>. ${name}'s strongest area is <strong>${top.name}</strong> (${topPct}% accuracy), which shows a marked contrast with <strong>${low.name}</strong> (${lowPct}% accuracy). This profile suggests an <em>uneven cognitive development pattern</em>, which is not unusual in gifted children or those with particular learning styles.`;
+  } else if (spread >= 20) {
+    p2 = `${name} shows <strong>moderate variability across domains</strong>, with a relative strength in <strong>${top.name}</strong> and a relative challenge in <strong>${low.name}</strong>. This kind of profile is common at this age and reflects normal cognitive differentiation as the brain continues to mature.`;
+  } else {
+    p2 = `${name} displays a <strong>balanced cognitive profile</strong> across all five domains, with relatively consistent performance. This even distribution of abilities can indicate well-rounded cognitive development and good generalisation of skills.`;
+  }
+
+  p3 = `It is important to note that this informal assessment captures a snapshot in time and does not account for factors such as attention, test anxiety, fatigue, language background, or the child's prior experience with structured assessments. These results are best interpreted as a <em>starting point for conversation</em> rather than a definitive measure of ${name}'s intellectual potential.`;
+
+  return { interp: `<p>${p1}</p><p>${p2}</p><p>${p3}</p>` };
+}
+
+function buildRecs(name, iq, pct, weakDomains) {
+  const recs = [];
+  const first = name.split(' ')[0];
+
+  // Always-present
+  recs.push({ icon:'📖', bg:'#EDE9FE', text:`<strong>Read together daily.</strong> At 7–8 years old, shared reading — even for 15 minutes — dramatically accelerates vocabulary, comprehension, and verbal reasoning. Choose books slightly above ${first}'s current reading level and discuss the story.` });
+
+  if (pct['wm'] < 0.5) {
+    recs.push({ icon:'🎲', bg:'#CFFAFE', text:`<strong>Working memory games.</strong> ${first}'s working memory score suggests benefit from practice. Try games like Simon Says (sequence), memory card matching, or simple storytelling where ${first} must recall and retell details. These build the mental "workspace" used in school tasks.` });
+  }
+  if (pct['ps'] < 0.5) {
+    recs.push({ icon:'⚡', bg:'#FEF3C7', text:`<strong>Processing speed activities.</strong> Timed activities like simple flashcard drills, dot-to-dot puzzles, or quick sorting tasks help build processing speed in a fun, pressure-free context. Avoid high-stakes timed tests at this age — keep it playful.` });
+  }
+  if (pct['pr'] < 0.5) {
+    recs.push({ icon:'🔷', bg:'#D1FAE5', text:`<strong>Spatial reasoning play.</strong> Building blocks (LEGO, magnetic tiles), jigsaw puzzles, and simple origami are excellent for developing the visual-spatial skills tapped by perceptual reasoning tasks. Even 20 minutes three times a week makes a measurable difference.` });
+  }
+  if (pct['fr'] < 0.5) {
+    recs.push({ icon:'🌀', bg:'#FCE7F3', text:`<strong>Logical puzzles & reasoning.</strong> Introduce age-appropriate logic puzzles, pattern-completion games, or simple coding activities (e.g. Scratch Jr). These develop the fluid reasoning abilities central to problem-solving and mathematical thinking.` });
+  }
+  if (iq >= 115) {
+    recs.push({ icon:'🏅', bg:'#FEF3C7', text:`<strong>Enrichment opportunities.</strong> ${first}'s above-average performance suggests they may benefit from enrichment activities that offer greater challenge: chess clubs, STEM workshops, science competitions, or advanced reading programmes. Boredom in standard classroom settings is a real risk for highly capable children.` });
+  }
+  recs.push({ icon:'💬', bg:'#EDE9FE', text:`<strong>Share results with ${first}'s teacher.</strong> This profile can serve as a useful conversation starter at parent-teacher meetings. Discuss how ${first}'s learning environment can be tailored to their profile — both to support weaker areas and to keep their strengths engaged and challenged.` });
+
+  return recs.map(r => `
+    <div class="rec-item">
+      <div class="rec-bullet" style="background:${r.bg}">${r.icon}</div>
+      <div>${r.text}</div>
+    </div>`).join('');
+}
+
+// ================================================================
+// CONFETTI
+// ================================================================
+function launchConfetti() {
+  const colors = ['#7C3AED','#3B82F6','#14B8A6','#F59E0B','#EC4899','#10B981'];
+  for (let i = 0; i < 50; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const sz = 7 + Math.random()*8;
+      el.style.cssText = `left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;background:${colors[~~(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.4}s;border-radius:${Math.random()>0.4?'50%':'3px'};`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 3000);
+    }, i*35);
+  }
+}
+
+// ================================================================
+// RESET
+// ================================================================
+function resetTest() {
+  phaseIdx = 0; qIdx = 0; totalScore = 0; answered = false;
+  domainScores = {};
+  clearInterval(timerT);
+  showScreen('s-start');
+}
+</script>
+</body>
+</html>
